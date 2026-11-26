@@ -1,0 +1,41 @@
+---
+- name: Configure Web Servers
+  hosts: web
+  become: yes
+  tasks:
+    - name: Install Nginx
+      ansible.builtin.apt:
+        name: nginx
+        state: present
+        update_cache: yes
+
+    - name: Start and enable Nginx
+      ansible.builtin.systemd:
+        name: nginx
+        state: started
+        enabled: yes
+
+- name: Configure DB Server and check status
+  hosts: db
+  become: yes
+  tasks:
+    - name: Install PostgreSQL
+      ansible.builtin.apt:
+        name: postgresql
+        state: present
+        update_cache: yes
+
+    - name: Start and enable PostgreSQL
+      ansible.builtin.systemd:
+        name: postgresql
+        state: started
+        enabled: yes
+
+    - name: Check PostgreSQL service status
+      ansible.builtin.systemd:
+        name: postgresql
+      register: pg_status
+
+    - name: Print PostgreSQL status
+      ansible.builtin.debug:
+        var: pg_status.status.ActiveState
